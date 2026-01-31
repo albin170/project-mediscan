@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediScan AI - Diagnosis, Rx & Doctor Referral</title>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #64748b;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #f0f9ff;
+        }
+
+        .disclaimer-badge {
+            font-size: 0.75rem;
+            background: #fff1f2;
+            color: #e11d48;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #fda4af;
+            font-weight: 600;
+        }
+
+        /* Main Layout */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            flex: 1;
+            overflow: hidden;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Chat Section */
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            background: #fff;
+            overflow-y: auto;
+        }
+
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding-bottom: 2rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            animation: fadeIn 0.3s ease;
+            width: 100%;
+        }
+
+        .message.user { flex-direction: row-reverse; }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .avatar.ai { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+        .avatar.user { background: var(--text-muted); }
+
+        .bubble {
+            background: var(--bg);
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius);
+            max-width: 80%;
+            line-height: 1.5;
+            position: relative;
+            white-space: pre-wrap;
+        }
+
+        .message.user .bubble { background: var(--primary); color: white; }
+
+        /* Prescription Card & Specialist Styles */
+        .rx-card {
+            background: white;
+            border: 1px solid var(--primary);
+            border-left: 5px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        .rx-header { display: flex; justify-content: space-between; border-bottom: 2px dashed var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+        .rx-title { font-weight: 700; color: var(--primary-dark); font-size: 1.2rem; }
+        .rx-symbol { font-size: 2rem; color: var(--primary); font-weight: bold; }
+        .rx-body p { margin-bottom: 0.8rem; font-size: 0.95rem; }
+        .rx-label { font-weight: bold; color: var(--text-main); display: block; margin-bottom: 0.2rem; }
+
+        /* Specialist Badge */
+        .specialist-recommendation {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: sans-serif;
+            font-weight: 600;
+        }
+
+        .specialist-icon {
+            background: white;
+            color: var(--primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .rx-warning { margin-top: 1rem; background: #fef2f2; color: #991b1b; padding: 0.8rem; border-radius: 4px; font-size: 0.85rem; border: 1px solid #fecaca; font-family: sans-serif; }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+        }
+
+        h2 { font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.5rem; }
+
+        .input-group { position: relative; }
+        .search-box { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius); font-size: 1rem; transition: border-color 0.2s; outline: none; }
+        .search-box:focus { border-color: var(--primary); }
+        .helper-text { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+        .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); margin-top: 4px; max-height: 200px; overflow-y: auto; z-index: 20; display: none; }
+        .suggestion-item { padding: 10px 12px; cursor: pointer; transition: background 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .suggestion-item:hover { background: var(--bg); color: var(--primary); }
+        .suggestion-tag { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: #f1f5f9; color: #64748b; }
+
+        .tags-container { display: flex; flex-wrap: wrap; gap: 8px; min-height: 50px; }
+        .tag { background: #e0f2fe; color: var(--primary-dark); padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; animation: popIn 0.2s; }
+        .tag button { background: none; border: none; cursor: pointer; color: var(--primary-dark); font-weight: bold; font-size: 1.1rem; line-height: 1; display: flex; align-items: center; }
+
+        .analyze-btn { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 1rem; border-radius: var(--radius); font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .analyze-btn:disabled { background: var(--secondary); cursor: not-allowed; transform: none; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center; z-index: 100;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal {
+            background: var(--surface); width: 90%; max-width: 500px;
+            border-radius: 16px; padding: 2rem;
+            transform: translateY(20px); transition: transform 0.3s;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+        .modal-overlay.active .modal { transform: translateY(0); }
+        .close-modal { margin-top: 1rem; width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-primary { width: 100%; padding: 10px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .email-input { width: 100%; height: 120px; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius); margin-top: 1rem; resize: vertical; font-family: inherit; }
+
+        .result-item { margin-bottom: 1rem; }
+        .progress-bar { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 1s ease-out; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+            .control-panel { border-left: none; border-top: 1px solid var(--border); max-height: 40vh; }
+            .brand span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path>
+        </svg>
+        <span>MediScan AI</span>
+    </div>
+    <div class="header-actions">
+        <button class="btn-secondary" onclick="openEmailModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            Email Report
+        </button>
+        <div class="disclaimer-badge">Educational Demo Only</div>
+    </div>
+</header>
+
+<main>
+    <!-- Chat Interface -->
+    <section class="chat-section">
+        <div class="chat-container" id="chatContainer">
+            <div class="message ai">
+                <div class="avatar ai">AI</div>
+                <div class="bubble">Hello. I can:<br>1. Analyze symptoms for diagnosis.<br>2. Prescribe treatment plans.<br>3. Tell you which <b>Specialist</b> to visit.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Control Panel -->
+    <section class="control-panel">
+        <div>
+            <h2>Medical Input</h2>
+            <div class="input-group">
+                <input type="text" id="searchBox" class="search-box" placeholder="Type symptom or disease..." autocomplete="off">
+                <div class="suggestions" id="suggestionsBox"></div>
+            </div>
+            <p class="helper-text">Press Enter or select from list.</p>
+        </div>
+
+        <div>
+            <h2>Active Symptoms</h2>
+            <div class="tags-container" id="tagsContainer"></div>
+        </div>
+
+        <button id="analyzeBtn" class="analyze-btn" disabled>Analyze Symptoms</button>
+        <button class="btn-secondary" onclick="openEmailModal()" style="margin-top: 10px; width:100%; justify-content:center;">
+            Email Session Report
+        </button>
+    </section>
+</main>
+
+<!-- Diagnosis Modal -->
+<div class="modal-overlay" id="resultModal">
+    <div class="modal">
+        <h3 id="modalTitle" style="text-align: center; margin-bottom: 1rem;">AI Analysis</h3>
+        <div id="loadingText" style="text-align: center; color: var(--text-muted);">Processing...</div>
+        
+        <!-- Specialist Recommendation in Modal -->
+        <div id="modalSpecialist" style="display:none; text-align: center; margin: 1rem 0;">
+            <div class="specialist-recommendation" style="display:inline-flex;">
+                <div class="specialist-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <div id="modalSpecialistText" style="font-size:0.95rem;"></div>
+            </div>
+        </div>
+
+        <div id="resultsContent" style="display: none; margin-top: 1rem;"></div>
+        <button class="close-modal" id="closeResultModal" style="display: none;">Close</button>
+    </div>
+</div>
+
+<!-- Email Modal -->
+<div class="modal-overlay" id="emailModal">
+    <div class="modal">
+        <h3>Email Report</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+            This will open your email client with the chat history and current diagnosis attached.
+        </p>
+        
+        <label style="display:block; font-weight:600; font-size:0.9rem;">To:</label>
+        <input type="text" value="phoenix.from.ash.at2007@gmail.com" disabled style="width:100%; padding:8px; border:1px solid var(--border); background:#f1f5f9; border-radius:8px; margin-bottom:1rem; color:#64748b;">
+
+        <label style="display:block; font-weight:600; font-size:0.9rem;">Add a custom message:</label>
+        <textarea id="customEmailMessage" class="email-input" placeholder="e.g. Doctor, please review these symptoms..."></textarea>
+        
+        <button class="btn-primary" onclick="prepareAndSendEmail()">Open Email Client</button>
+        <button class="close-modal" onclick="closeEmailModal()">Cancel</button>
+    </div>
+</div>
+
+<script>
+    // --- Database with Specialist Field ---
+    const diseaseDatabase = [
+        {
+            name: "Common Cold",
+            type: "disease",
+            symptoms: ["runny nose", "sneezing", "sore throat", "mild fever", "cough", "congestion"],
+            specialist: "General Physician",
+            prescription: { advice: "Rest and hydration.", otc: "Acetaminophen, Lozenges.", notes: "Antibiotics are NOT effective." },
+            severity: "Low"
+        },
+        {
+            name: "Influenza (Flu)",
+            type: "disease",
+            symptoms: ["high fever", "headache", "muscle aches", "dry cough", "fatigue", "chills"],
+            specialist: "General Physician",
+            prescription: { advice: "Isolate and increase fluids.", otc: "Oseltamivir (Rx), Ibuprofen.", notes: "Seek ER care if breathing difficulty." },
+            severity: "High"
+        },
+        {
+            name: "Migraine",
+            type: "disease",
+            symptoms: ["headache", "nausea", "sensitivity to light", "sensitivity to sound", "dizziness", "visual aura"],
+            specialist: "Neurologist",
+            prescription: { advice: "Lie down in a dark, quiet room.", otc: "Sumatriptan, Excedrin Migraine.", notes: "Avoid triggers like caffeine and cheese." },
+            severity: "Moderate"
+        },
+        {
+            name: "Gastroenteritis",
+            type: "disease",
+            symptoms: ["nausea", "vomiting", "diarrhea", "stomach cramps", "fever"],
+            specialist: "Gastroenterologist",
+            prescription: { advice: "Hydration is key. Eat bland foods.", otc: "ORS, Loperamide (with caution).", notes: "Avoid dairy products temporarily." },
+            severity: "Moderate"
+        },
+        {
+            name: "Allergic Rhinitis",
+            type: "disease",
+            symptoms: ["sneezing", "itchy eyes", "runny nose", "congestion", "sore throat"],
+            specialist: "Allergist / ENT",
+            prescription: { advice: "Avoid allergens.", otc: "Antihistamines (Claritin, Zyrtec).", notes: "Keep windows closed during pollen season." },
+            severity: "Low"
+        }
+    ];
+    const allSymptoms = [...new Set(diseaseDatabase.flatMap(d => d.symptoms))].sort();
+
+    // --- State ---
+    const state = {
+        selectedSymptoms: [],
+        lastAnalysisResult: null,
+        lastSpecialist: "General Physician"
+    };
+
+    // --- DOM Elements ---
+    const searchBox = document.getElementById('searchBox');
+    const suggestionsBox = document.getElementById('suggestionsBox');
+    const tagsContainer = document.getElementById('tagsContainer');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const chatContainer = document.getElementById('chatContainer');
+    const resultModal = document.getElementById('resultModal');
+    const emailModal = document.getElementById('emailModal');
+
+    // --- Event Listeners ---
+    searchBox.addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        if (val.length < 1) { suggestionsBox.style.display = 'none'; return; }
+
+        const diseaseMatches = diseaseDatabase.filter(d => d.name.toLowerCase().includes(val));
+        const symptomMatches = allSymptoms.filter(s => s.includes(val) && !state.selectedSymptoms.includes(s));
+
+        let html = '';
+        diseaseMatches.forEach(d => {
+            html += `<div class="suggestion-item" onclick="handleSelection('${d.name}', 'disease')"><span>${d.name}</span><span class="suggestion-tag">Condition</span></div>`;
+        });
+        symptomMatches.forEach(s => {
+            html += `<div class="suggestion-item" onclick="handleSelection('${s}', 'symptom')"><span>${s}</span><span class="suggestion-tag">Symptom</span></div>`;
+        });
+
+        if (html) {
+            suggestionsBox.innerHTML = html;
+            suggestionsBox.style.display = 'block';
+        } else {
+            suggestionsBox.style.display = 'none';
+        }
+    });
+
+    searchBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const val = searchBox.value.trim().toLowerCase();
+            suggestionsBox.style.display = 'none';
+
+            const disease = diseaseDatabase.find(d => d.name.toLowerCase() === val);
+            if (disease) { handleSelection(disease.name, 'disease'); return; }
+
+            const symptom = allSymptoms.find(s => s === val);
+            if (symptom) { handleSelection(symptom, 'symptom'); return; }
+
+            if (val.length > 0) {
+                addMessage('user', val);
+                addMessage('ai', "I didn't understand. Please select from the list.");
+            }
+            searchBox.value = '';
+        }
+    });
+
+    analyzeBtn.addEventListener('click', () => {
+        if (state.selectedSymptoms.length === 0) return;
+        resultModal.classList.add('active');
+        document.getElementById('loadingText').style.display = 'block';
+        document.getElementById('modalSpecialist').style.display = 'none';
+        document.getElementById('resultsContent').style.display = 'none';
+        document.getElementById('closeResultModal').style.display = 'none';
+
+        setTimeout(() => {
+            document.getElementById('loadingText').textContent = "Cross-referencing symptoms...";
+        }, 800);
+
+        setTimeout(() => {
+            performDiagnosis();
+        }, 2000);
+    });
+
+    document.getElementById('closeResultModal').addEventListener('click', () => {
+        resultModal.classList.remove('active');
+    });
+
+    // --- Core Functions ---
+
+    window.handleSelection = (value, type) => {
+        searchBox.value = '';
+        suggestionsBox.style.display = 'none';
+
+        if (type === 'disease') {
+            const disease = diseaseDatabase.find(d => d.name === value);
+            if (disease) {
+                addMessage('user', `I have ${disease.name}.`);
+                generatePrescriptionCard(disease);
+                // Agent acts here
+                setTimeout(() => {
+                    addMessage('ai', `I recommend you schedule an appointment with a <b>${disease.specialist}</b>.`);
+                }, 1500);
+            }
+        } else {
+            if (!state.selectedSymptoms.includes(value)) {
+                state.selectedSymptoms.push(value);
+                renderTags();
+                checkAnalyzeState();
+                addMessage('user', `I'm experiencing ${value}.`);
+                setTimeout(() => addMessage('ai', "Noted."), 500);
+            }
+        }
+    };
+
+    function renderTags() {
+        tagsContainer.innerHTML = state.selectedSymptoms.map(s => `
+            <div class="tag">${s}<button onclick="removeSymptom('${s}')">&times;</button></div>
+        `).join('');
+    }
+
+    window.removeSymptom = (symptom) => {
+        state.selectedSymptoms = state.selectedSymptoms.filter(s => s !== symptom);
+        renderTags();
+        checkAnalyzeState();
+    };
+
+    function checkAnalyzeState() {
+        analyzeBtn.disabled = state.selectedSymptoms.length === 0;
+    }
+
+    function addMessage(role, htmlContent) {
+        const div = document.createElement('div');
+        div.className = `message ${role}`;
+        const avatarText = role === 'ai' ? 'AI' : 'ME';
+        div.innerHTML = `<div class="avatar ${role}">${avatarText}</div><div class="bubble">${htmlContent}</div>`;
+        chatContainer.appendChild(div);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function generatePrescriptionCard(disease) {
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'message ai';
+        loadingDiv.innerHTML = `<div class="avatar ai">AI</div><div class="bubble">Generating protocol...</div>`;
+        chatContainer.appendChild(loadingDiv);
+
+        setTimeout(() => {
+            loadingDiv.remove();
+            const rxHTML = `
+                <div class="rx-card">
+                    <div class="rx-header"><span class="rx-title">${disease.name}</span><span class="rx-symbol">Rx</span></div>
+                    <div class="rx-body">
+                        <p><span class="rx-label">Advice:</span> ${disease.prescription.advice}</p>
+                        <p><span class="rx-label">Meds:</span> ${disease.prescription.otc}</p>
+                        
+                        <!-- Specialist Recommendation Widget -->
+                        <div class="specialist-recommendation">
+                            <div class="specialist-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            </div>
+                            <div>
+                                See a: <strong>${disease.specialist}</strong>
+                            </div>
+                        </div>
+
+                        <div class="rx-warning">⚠️ DEMO ONLY - Consult a real doctor.</div>
+                    </div>
+                </div>`;
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.innerHTML = `<div class="avatar ai">AI</div><div style="width:100%">${rxHTML}</div>`;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 1000);
+    }
+
+    function performDiagnosis() {
+        let results = diseaseDatabase.map(disease => {
+            const matchCount = disease.symptoms.filter(s => state.selectedSymptoms.includes(s)).length;
+            let probability = 0;
+            if (matchCount > 0) {
+                const coverage = matchCount / disease.symptoms.length;
+                probability = Math.round(coverage * 100);
+            }
+            return { ...disease, probability: Math.min(probability, 95) };
+        }).filter(r => r.probability > 0).sort((a, b) => b.probability - a.probability);
+
+        state.lastAnalysisResult = results;
+        
+        // Determine top specialist for modal
+        if (results.length > 0) {
+            state.lastSpecialist = results[0].specialist;
+        }
+
+        displayDiagnosisResults(results);
+    }
+
+    function displayDiagnosisResults(results) {
+        document.getElementById('loadingText').style.display = 'none';
+        document.getElementById('resultsContent').style.display = 'block';
+        document.getElementById('closeResultModal').style.display = 'block';
+
+        // Show Specialist in Modal if we have a result
+        if (results.length > 0) {
+            const specialistDiv = document.getElementById('modalSpecialist');
+            const specialistText = document.getElementById('modalSpecialistText');
+            specialistDiv.style.display = 'block';
+            specialistText.innerHTML = `Based on analysis, consult a <b>${state.lastSpecialist}</b>`;
+        }
+
+        if (results.length === 0) {
+            document.getElementById('resultsContent').innerHTML = `<p style="text-align:center; color:#666">No match found.</p>`;
+        } else {
+            document.getElementById('resultsContent').innerHTML = results.map(r => `
+                <div class="result-item">
+                    <div style="display:flex; justify-content:space-between; font-weight:600; margin-bottom:4px;">
+                        <span>${r.name}</span>
+                        <span>${r.probability}%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+                </div>
+            `).join('');
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach((el, idx) => {
+                    if (results[idx]) el.style.width = `${results[idx].probability}%`;
+                });
+            }, 100);
+        }
+    }
+
+    // --- Email Logic ---
+
+    window.openEmailModal = () => {
+        emailModal.classList.add('active');
+    };
+
+    window.closeEmailModal = () => {
+        emailModal.classList.remove('active');
+    };
+
+    window.prepareAndSendEmail = () => {
+        const customMsg = document.getElementById('customEmailMessage').value;
+        const targetEmail = "phoenix.from.ash.at2007@gmail.com";
+        
+        const chatHistory = Array.from(document.querySelectorAll('.message'))
+            .map(msg => {
+                const role = msg.classList.contains('ai') ? 'AI' : 'User';
+                const text = msg.querySelector('.bubble').innerText;
+                return `${role}: ${text}`;
+            }).join('\n\n');
+
+        let analysisText = "No recent analysis performed.";
+        if (state.lastAnalysisResult && state.lastAnalysisResult.length > 0) {
+            analysisText = state.lastAnalysisResult.map(r => `${r.name} (${r.probability}%)`).join(', ');
+        }
+
+        const subject = encodeURIComponent("MediScan AI - Health Report & Doctor Referral");
+        const body = encodeURIComponent(
+            `CUSTOM MESSAGE:\n${customMsg}\n\n` +
+            `--------------------\n` +
+            `RECOMMENDED SPECIALIST:\n${state.lastSpecialist}\n\n` +
+            `RECENT ANALYSIS RESULTS:\n${analysisText}\n\n` +
+            `--------------------\n` +
+            `FULL CHAT HISTORY:\n${chatHistory}\n\n` +
+            `--------------------\n` +
+            `Sent via MediScan AI Demo`
+        );
+
+        window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+        
+        closeEmailModal();
+    };
+</script>
+
+</body>
+</html>
